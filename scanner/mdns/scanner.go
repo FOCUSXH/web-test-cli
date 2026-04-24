@@ -14,14 +14,13 @@ import (
 )
 
 const (
-	recordTypeA     = 1
-	recordTypePTR   = 12
-	recordTypeTXT   = 16
-	recordTypeAAAA  = 28
-	recordTypeSRV   = 33
-	recordTypeANY   = 255
-	classINET       = 1
-	classUnicastBit = 1 << 15
+	recordTypeA    = 1
+	recordTypePTR  = 12
+	recordTypeTXT  = 16
+	recordTypeAAAA = 28
+	recordTypeSRV  = 33
+	recordTypeANY  = 255
+	classINET      = 1
 )
 
 type ScanResult struct {
@@ -427,7 +426,10 @@ func buildQuery(name string, qtype uint16) ([]byte, error) {
 	}
 	q := make([]byte, 4)
 	binary.BigEndian.PutUint16(q[0:2], qtype)
-	binary.BigEndian.PutUint16(q[2:4], classINET|classUnicastBit)
+	// mDNS responders commonly answer on 5353 multicast. Requesting
+	// unicast replies here can send responses to the sender's ephemeral
+	// port instead of the listener bound to 5353.
+	binary.BigEndian.PutUint16(q[2:4], classINET)
 	buf = append(buf, q...)
 	return buf, nil
 }
