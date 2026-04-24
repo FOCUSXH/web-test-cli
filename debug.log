@@ -1,0 +1,22 @@
+[mdns] scan interface=en0
+[mdns] send iface=en0 qname=_services._dns-sd._udp.local qtype=12
+[mdns] recv iface=en0 service_types=_airplay._tcp.local,_raop._tcp.local,_companion-link._tcp.local
+[mdns] send iface=en0 qname=_airplay._tcp.local qtype=12
+[mdns] send iface=en0 qname=_airplay._tcp.local qtype=255
+[mdns] send iface=en0 qname=_raop._tcp.local qtype=12
+[mdns] send iface=en0 qname=_raop._tcp.local qtype=255
+[mdns] send iface=en0 qname=_companion-link._tcp.local qtype=12
+[mdns] send iface=en0 qname=_companion-link._tcp.local qtype=255
+[mdns] recv iface=en0 service_types=cloudhub.p2p.udp.local
+[mdns] send iface=en0 qname=cloudhub.p2p.udp.local qtype=12
+[mdns] send iface=en0 qname=cloudhub.p2p.udp.local qtype=255
+[mdns] recv iface=en0 service_types=cloudhub.p2p.udp.local
+[mdns] send iface=en0 qname=_airplay._tcp.local qtype=12
+[mdns] send iface=en0 qname=_airplay._tcp.local qtype=255
+[mdns] send iface=en0 qname=_raop._tcp.local qtype=12
+[mdns] send iface=en0 qname=_raop._tcp.local qtype=255
+[mdns] send iface=en0 qname=_companion-link._tcp.local qtype=12
+[mdns] send iface=en0 qname=_companion-link._tcp.local qtype=255
+[mdns] send iface=en0 qname=cloudhub.p2p.udp.local qtype=12
+[mdns] send iface=en0 qname=cloudhub.p2p.udp.local qtype=255
+[mdns] done iface=en0 packets=37 parse_errors=0 discovered_ptr=4

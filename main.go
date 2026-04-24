@@ -24,6 +24,7 @@ type config struct {
 	Timeout time.Duration
 	Iface   string
 	Output  string
+	Debug   bool
 }
 
 func main() {
@@ -49,7 +50,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), cfg.Timeout)
 	defer cancel()
 
-	scanner := mdns.NewScanner(cfg.Iface)
+	scanner := mdns.NewScanner(cfg.Iface, cfg.Debug)
 	rawResult, err := scanner.Scan(ctx)
 	if err != nil {
 		exitWithError(err)
@@ -83,6 +84,7 @@ func parseFlags() (config, error) {
 	flag.DurationVar(&cfg.Timeout, "timeout", 5*time.Second, "scan timeout")
 	flag.StringVar(&cfg.Iface, "iface", "", "network interface name")
 	flag.StringVar(&cfg.Output, "output", "json", "output format")
+	flag.BoolVar(&cfg.Debug, "debug", false, "enable debug logs")
 	flag.Parse()
 
 	cfg.CIDR = strings.TrimSpace(cfg.CIDR)

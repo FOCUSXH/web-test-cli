@@ -5,9 +5,11 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net"
+	"os"
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"web-cli/internal/model"
@@ -30,10 +32,11 @@ type ScanResult struct {
 
 type Scanner struct {
 	ifaceName string
+	debug     bool
 }
 
-func NewScanner(ifaceName string) *Scanner {
-	return &Scanner{ifaceName: strings.TrimSpace(ifaceName)}
+func NewScanner(ifaceName string, debug bool) *Scanner {
+	return &Scanner{ifaceName: strings.TrimSpace(ifaceName), debug: debug}
 }
 
 func (s *Scanner) Scan(ctx context.Context) (ScanResult, error) {
@@ -44,7 +47,9 @@ func (s *Scanner) Scan(ctx context.Context) (ScanResult, error) {
 
 	agg := newAggregator()
 	for _, iface := range ifaces {
+		s.logf("scan interface=%s", iface.Name)
 		if err := s.scanOnInterface(ctx, iface, agg); err != nil {
+			s.logf("scan interface=%s error=%v", iface.Name, err)
 			continue
 		}
 	}
@@ -81,7 +86,7 @@ func (s *Scanner) resolveIfaces() ([]*net.Interface, error) {
 }
 
 func (s *Scanner) scanOnInterface(ctx context.Context, iface *net.Interface, agg *aggregator) error {
-	listener, err := net.ListenMulticastUDP("udp4", iface, &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353})
+	listener, err := listenMDNS(ctx, iface)
 	if err != nil {
 		return err
 	}
@@ -90,12 +95,6 @@ func (s *Scanner) scanOnInterface(ctx context.Context, iface *net.Interface, agg
 	if err := listener.SetReadBuffer(1 << 20); err != nil {
 		return err
 	}
-
-	sender, err := net.DialUDP("udp4", nil, &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353})
-	if err != nil {
-		return err
-	}
-	defer sender.Close()
 
 	packets := make(chan []byte, 64)
 	errCh := make(chan error, 1)
@@ -134,12 +133,15 @@ func (s *Scanner) scanOnInterface(ctx context.Context, iface *net.Interface, agg
 
 	queries := []string{"_services._dns-sd._udp.local"}
 	seenServices := map[string]struct{}{}
+	packetCount := 0
+	parseErrors := 0
 	sendQuery := func(name string, qtype uint16) error {
 		msg, err := buildQuery(name, qtype)
 		if err != nil {
 			return err
 		}
-		_, err = sender.Write(msg)
+		s.logf("send iface=%s qname=%s qtype=%d", iface.Name, name, qtype)
+		_, err = listener.WriteToUDP(msg, &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353})
 		return err
 	}
 
@@ -154,17 +156,24 @@ func (s *Scanner) scanOnInterface(ctx context.Context, iface *net.Interface, agg
 	for {
 		select {
 		case <-ctx.Done():
+			s.logf("done iface=%s packets=%d parse_errors=%d discovered_ptr=%d", iface.Name, packetCount, parseErrors, len(seenServices))
 			wg.Wait()
 			return nil
 		case err := <-errCh:
 			wg.Wait()
 			return err
 		case packet := <-packets:
+			packetCount++
 			msg, parseErr := parseMessage(packet)
 			if parseErr != nil {
+				parseErrors++
+				s.logf("parse_error iface=%s err=%v", iface.Name, parseErr)
 				continue
 			}
 			serviceTypes := agg.Add(msg)
+			if len(serviceTypes) > 0 {
+				s.logf("recv iface=%s service_types=%s", iface.Name, strings.Join(serviceTypes, ","))
+			}
 			for _, svcType := range serviceTypes {
 				if _, ok := seenServices[svcType]; ok {
 					continue
@@ -395,6 +404,132 @@ func serviceName(serviceType string) string {
 		return strings.TrimPrefix(parts[0], "_")
 	}
 	return strings.Trim(serviceType, "_.")
+}
+
+func (s *Scanner) logf(format string, args ...any) {
+	if !s.debug {
+		return
+	}
+	_, _ = fmt.Fprintf(os.Stderr, "[mdns] "+format+"\n", args...)
+}
+
+func configureMulticastSocket(conn *net.UDPConn, iface *net.Interface) error {
+	ifaceIPv4, err := interfaceIPv4(iface)
+	if err != nil {
+		return err
+	}
+
+	rawConn, err := conn.SyscallConn()
+	if err != nil {
+		return err
+	}
+
+	var sockErr error
+	if err := rawConn.Control(func(fd uintptr) {
+		if sockErr = syscall.SetsockoptInet4Addr(int(fd), syscall.IPPROTO_IP, syscall.IP_MULTICAST_IF, ifaceIPv4); sockErr != nil {
+			return
+		}
+		if sockErr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IP, syscall.IP_MULTICAST_TTL, 255); sockErr != nil {
+			return
+		}
+		sockErr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IP, syscall.IP_MULTICAST_LOOP, 1)
+	}); err != nil {
+		return err
+	}
+
+	return sockErr
+}
+
+func listenMDNS(ctx context.Context, iface *net.Interface) (*net.UDPConn, error) {
+	lc := net.ListenConfig{
+		Control: func(network, address string, c syscall.RawConn) error {
+			var sockErr error
+			if err := c.Control(func(fd uintptr) {
+				if sockErr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); sockErr != nil {
+					return
+				}
+				sockErr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEPORT, 1)
+			}); err != nil {
+				return err
+			}
+			return sockErr
+		},
+	}
+
+	packetConn, err := lc.ListenPacket(ctx, "udp4", "0.0.0.0:5353")
+	if err != nil {
+		return nil, err
+	}
+
+	conn, ok := packetConn.(*net.UDPConn)
+	if !ok {
+		_ = packetConn.Close()
+		return nil, fmt.Errorf("unexpected packet conn type %T", packetConn)
+	}
+
+	if err := configureMulticastSocket(conn, iface); err != nil {
+		_ = conn.Close()
+		return nil, err
+	}
+	if err := joinMulticastGroup(conn, iface); err != nil {
+		_ = conn.Close()
+		return nil, err
+	}
+
+	return conn, nil
+}
+
+func joinMulticastGroup(conn *net.UDPConn, iface *net.Interface) error {
+	ifaceIPv4, err := interfaceIPv4(iface)
+	if err != nil {
+		return err
+	}
+
+	group := [4]byte{224, 0, 0, 251}
+	mreq := &syscall.IPMreq{
+		Multiaddr: group,
+		Interface: ifaceIPv4,
+	}
+
+	rawConn, err := conn.SyscallConn()
+	if err != nil {
+		return err
+	}
+
+	var sockErr error
+	if err := rawConn.Control(func(fd uintptr) {
+		sockErr = syscall.SetsockoptIPMreq(int(fd), syscall.IPPROTO_IP, syscall.IP_ADD_MEMBERSHIP, mreq)
+	}); err != nil {
+		return err
+	}
+
+	return sockErr
+}
+
+func interfaceIPv4(iface *net.Interface) ([4]byte, error) {
+	var out [4]byte
+
+	addrs, err := iface.Addrs()
+	if err != nil {
+		return out, fmt.Errorf("resolve IPv4 for interface %q: %w", iface.Name, err)
+	}
+
+	for _, addr := range addrs {
+		switch value := addr.(type) {
+		case *net.IPNet:
+			if ip4 := value.IP.To4(); ip4 != nil {
+				copy(out[:], ip4)
+				return out, nil
+			}
+		case *net.IPAddr:
+			if ip4 := value.IP.To4(); ip4 != nil {
+				copy(out[:], ip4)
+				return out, nil
+			}
+		}
+	}
+
+	return out, fmt.Errorf("interface %q has no IPv4 address", iface.Name)
 }
 
 type dnsMessage struct {

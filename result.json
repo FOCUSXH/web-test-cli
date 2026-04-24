@@ -1,0 +1,162 @@
+{
+  "scan_input": {
+    "cidr": "192.168.124.0/24",
+    "ports": "1-10000",
+    "timeout": "15s"
+  },
+  "services": [
+    {
+      "ip": "192.168.124.34",
+      "ipv6": "fe80::10fd:d175:379d:4e49",
+      "port": 7000,
+      "hostname": "starlakedeMacBook-Air.local",
+      "service_name": "airplay",
+      "service_type": "_airplay._tcp.local",
+      "instance_name": "starlake的MacBook Air._airplay._tcp.local",
+      "ttl": 4500,
+      "txt": {
+        "acl": "0",
+        "act": "2",
+        "at": "4",
+        "deviceid": "7A:53:9E:60:7F:B0",
+        "features": "0x4A7FCFD5,0x38174FDE",
+        "fex": "1c9/St5PFzg2IYxA",
+        "flags": "0x204",
+        "gcgl": "0",
+        "gid": "7276C8C8-18B2-409C-B725-92833A0B0EF3",
+        "igl": "0",
+        "model": "Mac14,15",
+        "pi": "9cb1d49a-80bc-4b42-9aaa-e47d1fd4a8f9",
+        "pk": "1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579",
+        "protovers": "1.1",
+        "psi": "78539E60-7FB0-4785-BDC9-D4490D2B1F13",
+        "rsf": "0x8",
+        "srcvers": "940.23.1"
+      },
+      "banner": {
+        "summary": "_airplay._tcp.local txt=act=2,acl=0,deviceid=7A:53:9E:60:7F:B0,fex=1c9/St5PFzg2IYxA,features=0x4A7FCFD5,0x38174FDE,rsf=0x8,flags=0x204,gid=7276C8C8-18B2-409C-B725-92833A0B0EF3,igl=0,gcgl=0,model=Mac14,15,at=4,protovers=1.1,pi=9cb1d49a-80bc-4b42-9aaa-e47d1fd4a8f9,psi=78539E60-7FB0-4785-BDC9-D4490D2B1F13,pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579,srcvers=940.23.1,act=2,acl=0,deviceid=7A:53:9E:60:7F:B0,fex=1c9/St5PFzg2IYxA,features=0x4A7FCFD5,0x38174FDE,rsf=0x8,flags=0x204,gid=7276C8C8-18B2-409C-B725-92833A0B0EF3,igl=0,gcgl=0,model=Mac14,15,at=4,protovers=1.1,pi=9cb1d49a-80bc-4b42-9aaa-e47d1fd4a8f9,psi=78539E60-7FB0-4785-BDC9-D4490D2B1F13,pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579,srcvers=940.23.1",
+        "raw_txt": [
+          "act=2",
+          "acl=0",
+          "deviceid=7A:53:9E:60:7F:B0",
+          "fex=1c9/St5PFzg2IYxA",
+          "features=0x4A7FCFD5,0x38174FDE",
+          "rsf=0x8",
+          "flags=0x204",
+          "gid=7276C8C8-18B2-409C-B725-92833A0B0EF3",
+          "igl=0",
+          "gcgl=0",
+          "model=Mac14,15",
+          "at=4",
+          "protovers=1.1",
+          "pi=9cb1d49a-80bc-4b42-9aaa-e47d1fd4a8f9",
+          "psi=78539E60-7FB0-4785-BDC9-D4490D2B1F13",
+          "pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579",
+          "srcvers=940.23.1",
+          "act=2",
+          "acl=0",
+          "deviceid=7A:53:9E:60:7F:B0",
+          "fex=1c9/St5PFzg2IYxA",
+          "features=0x4A7FCFD5,0x38174FDE",
+          "rsf=0x8",
+          "flags=0x204",
+          "gid=7276C8C8-18B2-409C-B725-92833A0B0EF3",
+          "igl=0",
+          "gcgl=0",
+          "model=Mac14,15",
+          "at=4",
+          "protovers=1.1",
+          "pi=9cb1d49a-80bc-4b42-9aaa-e47d1fd4a8f9",
+          "psi=78539E60-7FB0-4785-BDC9-D4490D2B1F13",
+          "pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579",
+          "srcvers=940.23.1"
+        ],
+        "tcp": {
+          "reachable": false,
+          "protocol": "tls",
+          "note": "dial tcp 192.168.124.34:7000: i/o timeout"
+        },
+        "fingerprints": {
+          "model": "Mac14,15"
+        },
+        "metadata": {
+          "service_type": "_airplay._tcp.local"
+        }
+      },
+      "source": "mdns"
+    },
+    {
+      "ip": "192.168.124.34",
+      "ipv6": "fe80::10fd:d175:379d:4e49",
+      "port": 7000,
+      "hostname": "starlakedeMacBook-Air.local",
+      "service_name": "raop",
+      "service_type": "_raop._tcp.local",
+      "instance_name": "7A539E607FB0@starlake的MacBook Air._raop._tcp.local",
+      "ttl": 4500,
+      "txt": {
+        "am": "Mac14,15",
+        "cn": "0,1,2,3",
+        "da": "true",
+        "et": "0,3,5",
+        "ft": "0x4A7FCFD5,0x38174FDE",
+        "md": "0,1,2",
+        "pk": "1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579",
+        "sf": "0x204",
+        "tp": "UDP",
+        "vn": "65537",
+        "vs": "940.23.1",
+        "vv": "0"
+      },
+      "banner": {
+        "summary": "_raop._tcp.local txt=cn=0,1,2,3,da=true,et=0,3,5,ft=0x4A7FCFD5,0x38174FDE,sf=0x204,md=0,1,2,am=Mac14,15,pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579,tp=UDP,vn=65537,vs=940.23.1,vv=0,cn=0,1,2,3,da=true,et=0,3,5,ft=0x4A7FCFD5,0x38174FDE,sf=0x204,md=0,1,2,am=Mac14,15,pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579,tp=UDP,vn=65537,vs=940.23.1,vv=0",
+        "raw_txt": [
+          "cn=0,1,2,3",
+          "da=true",
+          "et=0,3,5",
+          "ft=0x4A7FCFD5,0x38174FDE",
+          "sf=0x204",
+          "md=0,1,2",
+          "am=Mac14,15",
+          "pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579",
+          "tp=UDP",
+          "vn=65537",
+          "vs=940.23.1",
+          "vv=0",
+          "cn=0,1,2,3",
+          "da=true",
+          "et=0,3,5",
+          "ft=0x4A7FCFD5,0x38174FDE",
+          "sf=0x204",
+          "md=0,1,2",
+          "am=Mac14,15",
+          "pk=1ef3eb48ab6b5a05073e7104f040f3572ba880cbd92bdea4dcd940fbcedd0579",
+          "tp=UDP",
+          "vn=65537",
+          "vs=940.23.1",
+          "vv=0"
+        ],
+        "tcp": {
+          "reachable": false,
+          "protocol": "tls",
+          "note": "dial tcp 192.168.124.34:7000: i/o timeout"
+        },
+        "metadata": {
+          "service_type": "_raop._tcp.local"
+        }
+      },
+      "source": "mdns"
+    }
+  ],
+  "answers": {
+    "ptr": [
+      "_airplay._tcp.local",
+      "_companion-link._tcp.local",
+      "_raop._tcp.local",
+      "cloudhub.p2p.udp.local"
+    ]
+  },
+  "stats": {
+    "service_count": 2
+  }
+}
